@@ -64,3 +64,15 @@ float r = 1.4;
 float a = r*r*3.141592
 ```
 
+## "Traducir" las directivas
+
+La traducción de las directivas de preprocesador es lo primero que se ejecuta en la cadena de compilación de un programa en C. Es posible ver su resultado utilizando solo la "compilación" de preprocesador, a través de un flag específico de `gcc`:
+
+```shell
+# Esto traducirá las directivas y mostrará el
+# resultado por pantalla
+$ gcc -E fuente.c
+# Esta versión lo dejará en otro archivo C
+$ gcc -E -o salida.c fuente.c
+```
+
