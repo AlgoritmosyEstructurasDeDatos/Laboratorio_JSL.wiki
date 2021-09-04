@@ -1,5 +1,13 @@
 Existen muchas situaciones en las que necesitamos repetir operaciones, como por ejemplo, para realizar una sumatoria, recorrer los elementos uno a uno de un arreglo o realizar una búsqueda por los datos de una lista. Existen dos alternativas, principalmente, que son la **recursión** (en donde buscamos un "punto de partida" y luego construimos una función en base a mecanismos que nos permitan llegar a dicho punto de partida [próximamente habrá un artículo sobre ello]) y las **iteraciones** o *loops*. En C, las iteraciones se realizan con tres instrucciones básicas: `for`, `while` y `do...while`.
 
+Para realizar un *loop*, necesitamos especificar, por regla general, tres elementos:
+
+- **Inicialización**: el punto de partida del *loop*, el estado inicial.
+- **Expresión de control**: la expresión que permite determinar si se reiteran las sentencias o no.
+- **Ajuste**: la finalización de cada iteración, que permite cambiar el estado de los elementos que deben cambiar en el loop.
+
+No todo ciclo requiere todos estos elementos (por ejemplo, si la inicialización fuera el resultado de un proceso previo, el ciclo no tenga razón de detenerse o simplemente está esperando a que ocurra "algo", como en la programación orientada a eventos, en cuyo caso, no habría ajuste).
+
 # Ciclos `for`
 
 El ciclo for es un *loop* de un tipo conocido como *top-driven*: primero evalúa, luego ejecuta, si la evaluación dice que se debe continuar. Su estructura incluye buena parte de la lógica de un *loop* en sí misma:
@@ -8,5 +16,99 @@ El ciclo for es un *loop* de un tipo conocido como *top-driven*: primero evalúa
 for( [expresión 1]; [expresión 2]; [expresión 3])
     declaración
 ```
+
+(Los corchetes señalan expresiones opcionales)
+
+La característica del ciclo `for` en C es que cada una de esas expresiones representa uno de los tres elementos a especificar con un ciclo:
+
+* `expresión 1` corresponde a la inicialización, que se evalúa una única vez antes de realizar cualquier operación.
+* `expresión 2` corresponde a la expresión de control y se evalúa una vez antes de cada ciclo. La repetición termina cuando esta se evalúa a **falso** (que, en C, por regla general, es igual a 0).
+* `expresión 3` es el ajuste, que se realiza al final de cada ciclo, pero *antes* de la nueva evaluación de `expresión 2`.
+
+Por ejemplo, para poner todos los punteros de un arreglo de punteros a `NULL`, podemos hacer:
+
+```C
+// Para la definición de NULL
+#include <stdlib.h>
+#define LENGTH 1000
+
+int *array[LENGTH];
+for(int i = 0; i < LENGTH; i++)
+    array[i] = NULL;
+```
+
+La sentencia a repetir puede ser simple (una sola) o compuesta (varias dispuestas secuencialmente), en cuyo caso, se agrupan en un entorno mediante llaves:
+
+```C
+for(int i = 0; i < LENGTH; i++){
+    array[i] = NULL;
+    if (i%100 == 0)
+        printf("%d entradas procesadas", i);
+}
+```
+
+Las declaraciones como la de `i` en estos loops son posibles desde el estándar ANSI C99. Es una declaración local para el entorno del ciclo `for` y no existe fuera de él.
+
+## Omisión de las expresiones en `for`
+
+En un ciclo `for`, cualquiera de las expresiones puede ser omitida. Por ejemplo, podemos hacer un loop infinito que no hace nada más que iterar y mantener ocupado al procesador con:
+
+```C
+for(;;);
+```
+
+Simplemente no hay inicialización, la carencia de expresión de control se interpreta como que esta es siempre verdadera y tampoco hay ajuste. Entonces itera *per sæcula sæculōrum*.
+
+Cualquier combinación de expresiones omitidas sería válida, produciendo diferentes efectos:
+
+- Omitir la inicialización hace que se utilicen los valores previos a la iteración.
+- Omitir la expresión de control, como se dijo, hace que el ciclo sea infinito.
+- Omitir el ajuste hace que cambie ningún estado después del ciclo y antes de la evaluación de la expresión de control.
+
+Por ejemplo, en el siguiente fragmento:
+
+```C
+// Obtiene i desde el usuario
+int i = get_from_user();
+// MAX está definida en algún sitio como constante
+for(; i < MAX;){
+    // Alguna operación sobre i
+    operation_on_i(i);
+    // Pide una nueva versión de i al usuario
+    i = get_from_user();
+}
+```
+
+Se ejecuta el ciclo para `i < MAX`, pero no se inicializa y su valor se actualiza dentro del ciclo, en lugar de en la `expresión 3` (aunque podría hacerlo).
+
+## Operador Coma (`,`)
+
+Dentro de las expresiones de inicialización (`expresión 1`) y ajuste (`expresión 3`), podemos utilizar el operador coma para asignar y ajustar **varios valores** a la vez. Por ejemplo, podemos invertir un string mediante su uso con un `for`:
+
+```C
+// Biblioteca requerida
+#include <string.h>
+
+// Invierte el string s
+// Notar que, como es un puntero, sí modifica sus 
+// valores
+void str_reverse(char* s){
+    char ch;
+    /* La inicialización define i y j, poniendo sus 
+     * valores como el primer índice y el último, respectivamente.
+     * 
+     * La expresión de control es continuar hasta el medio del string.
+     * 
+     * La expresión de ajuste actualiza i aumentándolo y j, disminuyéndolo.
+     */
+   for(size_t i=0, j=strlen(s)-1; i < j; i++, j--){
+       ch = s[i];
+       s[i] = s[j];
+       s[j] = ch;
+    }
+}
+```
+
+
 
 [Trabajo en progreso]
