@@ -115,7 +115,7 @@ La sentencia `while` repite las declaraciones que le siguen tantas veces como la
 
 ```C
 while (expresión)
-    declaraciones
+    sentencias
 ```
 
 Es un tipo de *loop* de tipo *top-driven*, como `for`, pues parte por la evaluación de la expresión de control. Si esta es verdadera, se ejecuta el cuerpo del ciclo (representado arriba como `declaraciones`) y, tras ello, la expresión de control se evalúa de nuevo:
@@ -138,7 +138,7 @@ while (i < length){
 
 
 
-Al igual que en el caso de `for`, la declaración puede ser una sentencia o un bloque de estas, sin embargo, su diferencia principal radica en que las expresiones de inicialización y ajuste del ciclo no son parte de la sintaxis, sino que externas a esta, resultando en que el ajuste, en particular, sea parte de las acciones a ejecutar en el ciclo.
+Al igual que en el caso de `for`, la sentencia puede ser simple (una sola) o compuesta (un bloque de sentencias), sin embargo, su diferencia principal radica en que las expresiones de inicialización y ajuste del ciclo no son parte de la sintaxis, sino que externas a esta, resultando en que el ajuste, en particular, sea parte de las acciones a ejecutar en el ciclo.
 
 En el caso de `while`, un mecanismo para generar un ciclo infinito e inútil es el siguiente:
 
@@ -168,10 +168,10 @@ Esta libertad se da gracias a que, a diferencia de otros lenguajes, `for`, en C,
 Como alternativa a `while`, C define la sentencia `do...while` como un *loop* de tipo *botton-driven*, lo que significa que "ejecuta primero y pregunta después":
 
 ```C
-do declaración while(expresión);
+do sentencia while(expresión);
 ```
 
-Esto implica que primero se ejecuta la declaración (sentencia o bloque de sentencias) y **después** se evalúa la expresión de control, de modo que permite asegurar que una iteración, al menos, se ejecute siempre. Si la expresión de control se evalúa como verdadera, entonces se ejecuta la declaración una vez más, terminando el ciclo en otro caso.
+Esto implica que primero se ejecuta la sentencia (simple o bloque) y **después** se evalúa la expresión de control, de modo que permite asegurar que una iteración, al menos, se ejecute siempre. Si la expresión de control se evalúa como verdadera, entonces se ejecuta la sentencia una vez más, terminando el ciclo en otro caso.
 
 ![Edgerunner](img/edge_run.jpg)
 
@@ -198,4 +198,37 @@ while (s2[i++] != '\0');
 Conviene recordar que el operador unario `++` aumenta el valor de la variable que sucede **después** de evaluarla (en otras palabras, resulta equivalente a `i = i+1;`), por lo que se comprueba el carácter *actual* antes de pasar al siguiente.
 
 Como dato adicional, este procedimiento es el que realiza la función `strcpy` del módulo `string.h`.
+
+# Ciclos anidados
+
+Debido a que el cuerpo puede ser una sentencia, es posible insertar un ciclo dentro de otro, lo que se conoce como ciclos anidados. En caso de que se interrumpa el ciclo con alguna instrucción afín, el ciclo que alberga la instrucción es el que se termina, por lo que, de interrumpirse el interno, el externo sigue ejecutándose. Podemos anidar tantos ciclos (y otras sentencias, como condicionales) como haga falta, sin embargo, debemos considerar factores como la legibilidad del código o si tiene "sentido".
+
+Un ejemplo de ciclo anidado es el **algoritmo del ordenamiento burbuja**:
+
+```C
+void swap(float *a, float *b){
+    float temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+// Necesitamos un arreglo para ordenar y su tamaño,
+// que es un entero sin signo
+void bubble_sort(float array[], unsigned length){
+    bool is_sorted = false;
+    do{
+        // Suponemos que está ordenado
+        is_sorted = true;
+        // Intercambiamos cada posición
+        for(int i = 0; i < len; i++){
+            if(array[i] > array[i+1]){
+                // Si es mayor el previo, los intercambiamos
+                swap(array+i, array+i+1);
+                is_sorted = false;
+            }
+        }
+    // Seguimos mientras hayamos encontrado algo que mover
+    } while(!is_sorted);
+} // Fin de la función
+```
 
