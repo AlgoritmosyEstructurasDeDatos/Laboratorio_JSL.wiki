@@ -163,5 +163,13 @@ for(int i = 0; i < length; i++){
 
 Esta libertad se da gracias a que, a diferencia de otros lenguajes, `for`, en C, determina una *expresión de control*, en lugar de recorrer un objeto con un largo determinado. Como norma general, `for` es preferible a `while` cuando hay contadores que se inicializan para el ciclo y se actualizan con cada iteración.
 
+# Sentencia `do...while`
 
+Como alternativa a `while`, C define la sentencia `do...while` como un *loop* de tipo *botton-driven*, lo que significa que "ejecuta primero y pregunta después":
+
+```C
+do declaración while(expresión);
+```
+
+Esto implica que primero se ejecuta la declaración (sentencia o bloque de sentencias) y **después** se evalúa la expresión de control, de modo que permite asegurar que una iteración, al menos, se ejecute siempre. Si la expresión de control se evalúa como verdadera, entonces se ejecuta la declaración una vez más, terminando el ciclo en otro caso.
 
