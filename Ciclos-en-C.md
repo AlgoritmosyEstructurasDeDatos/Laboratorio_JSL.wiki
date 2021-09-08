@@ -173,3 +173,29 @@ do declaración while(expresión);
 
 Esto implica que primero se ejecuta la declaración (sentencia o bloque de sentencias) y **después** se evalúa la expresión de control, de modo que permite asegurar que una iteración, al menos, se ejecute siempre. Si la expresión de control se evalúa como verdadera, entonces se ejecuta la declaración una vez más, terminando el ciclo en otro caso.
 
+![Edgerunner](img/edge_run.jpg)
+
+Un ejemplo de aplicación es la copia de strings: como los strings son arreglos de caracteres terminado por el caracter nulo (`'\0'`), para copiar de uno a otro, hemos de copiar *al menos* dicho caracter:
+
+```C
+// definidos ambos más arriba y con memoria reservada
+char* s1;
+char* s2;
+
+// Resto del programa, con las definiciones y demases
+...;
+
+// La copia
+// Inicialización
+int i = 0;
+do
+    // Copia el caracter actual
+    s1[i] = s2[i];
+// Si solo copia el caracter nulo, termina
+while (s2[i++] != '\0');
+```
+
+Conviene recordar que el operador unario `++` aumenta el valor de la variable que sucede **después** de evaluarla (en otras palabras, resulta equivalente a `i = i+1;`), por lo que se comprueba el carácter *actual* antes de pasar al siguiente.
+
+Como dato adicional, este procedimiento es el que realiza la función `strcpy` del módulo `string.h`.
+
