@@ -109,6 +109,47 @@ void str_reverse(char* s){
 }
 ```
 
+# Sentencia `while`
+
+La sentencia `while` repite las declaraciones que le siguen tantas veces como la expresión de control sea verdadera. Su estructura básica es:
+
+```C
+while (expresión)
+    declaraciones
+```
+
+Es un tipo de *loop* de tipo *top-driven*, como `for`, pues parte por la evaluación de la expresión de control. Si esta es verdadera, se ejecuta el cuerpo del ciclo (representado arriba como `declaraciones`) y, tras ello, la expresión de control se evalúa de nuevo:
+
+```C
+char* s = "abcdefghijkl";
+
+// Inicialización
+int i = 0;
+size_t length = strlen(s);
+
+while (i < length){
+    // Sentencias a repetir, muestra los caracteres
+    putc(s[i]);
+    // Ajuste
+    i++;
+}
+```
 
 
-[Trabajo en progreso]
+
+Al igual que en el caso de `for`, la declaración puede ser una sentencia o un bloque de estas, sin embargo, su diferencia principal radica en que las expresiones de inicialización y ajuste del ciclo no son parte de la sintaxis, sino que externas a esta, resultando en que el ajuste, en particular, sea parte de las acciones a ejecutar en el ciclo.
+
+En el caso de `while`, un mecanismo para generar un ciclo infinito e inútil es el siguiente:
+
+```C
+// Macros para trabajar con booleanos
+#include <stdbool.h>
+
+// Ciclo infinito
+while(true);
+// Alternativa
+while(1);
+```
+
+Una característica de C es que las sentencias `for` y `while` son totalmente intercambiables, por lo que hay más de una forma de escribir el mismo ciclo.
+
