@@ -128,8 +128,9 @@ int i = 0;
 size_t length = strlen(s);
 
 while (i < length){
-    // Sentencias a repetir, muestra los caracteres
+    // Sentencias a repetir
     putc(s[i]);
+    putc('\n');
     // Ajuste
     i++;
 }
@@ -151,5 +152,16 @@ while(true);
 while(1);
 ```
 
-Una característica de C es que las sentencias `for` y `while` son totalmente intercambiables, por lo que hay más de una forma de escribir el mismo ciclo.
+Una característica de C es que las sentencias `for` y `while` son totalmente intercambiables, por lo que hay más de una forma de escribir el mismo ciclo. Por ejemplo, el ciclo para mostrar los caracteres del string `s `de antes podemos reescribirlo:
+
+```C
+for(int i = 0; i < length; i++){
+    putc(s[i]);
+    putc('\n');
+}
+```
+
+Esta libertad se da gracias a que, a diferencia de otros lenguajes, `for`, en C, determina una *expresión de control*, en lugar de recorrer un objeto con un largo determinado. Como norma general, `for` es preferible a `while` cuando hay contadores que se inicializan para el ciclo y se actualizan con cada iteración.
+
+
 
