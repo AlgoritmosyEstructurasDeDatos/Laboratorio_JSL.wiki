@@ -108,6 +108,8 @@ En breves palabras, descarga el *buffer* al archivo en disco, cierra el archivo 
 
 Su valor de retorno es 0, indicando que todo salió bien, o la constante `EOF`, si hubo un problema. Esta constante está definida en `stdio.h` y es un número entero que se utiliza para representar que se llegó al final de un archivo (`EOF` son las iniciales de *end of file*, fin de archivo) o algunos errores, como en el caso de esta función.
 
+En caso de que un puntero a archivo sea nulo (porque no se ha inicializado o porque no se pudo abrir el archivo), la función `fclose` genera una violación de segmento.
+
 ### Ejemplo
 
 Supongamos que queremos probar si un archivo es posible de leer por un programa. Podemos utilizar el siguiente código:
@@ -128,4 +130,95 @@ int main(){
     return 0;
 }
 ```
+
+## Lectura
+
+### Lectura sin formato
+
+#### Caracteres
+
+Usaremos acá principalmente las siguientes funciones de lectura de caracteres desde archivo. Todas ellas leen un único carácter a la vez:
+
+```C
+// Lee un único caracter del flujo *fp
+int fgetc(FILE* fp);
+// Equivalente a fgetc, pero es una macro, en vez de función
+int getc(FILE *fp);
+// Lee un único caracter del flujo de la entrada estándar
+int getchar(void);
+```
+
+Recordemos que un carácter es básicamente un entero de un byte de largo, por lo que todas estas funciones retornan eso: un entero de un byte que represente al carácter leído.
+
+La diferencia entre `fgetc` y `getc` es que la segunda es una macro, lo que puede acelerar la ejecución (las llamadas a funciones siempre involucran un cierto *overhead* que podría ser significativo en llamadas sucesivas), sin embargo, podría causar problemas cuando `fp` es una expresión que genere un puntero a archivo, en lugar de un puntero a archivo, ya que podría evaluarse varias veces (ver [[aquí|Directivas-de-Preprocesador]] para la explicación).
+
+Por su parte, `getchar` es otra macro que sirve de *wrapper* a `getc(stdin)`.
+
+Todas estas funciones retornan el valor `EOF` cuando legan al final del flujo u ocurre algún error.
+
+#### *Strings*
+
+La principal función para leer un string es la siguiente:
+
+```C
+char* fgets(char* buf, int n, FILE *fp);
+```
+
+Esta función lee hasta $n-1$ caracteres de `fp` y los pone en el string apuntado por `buf`, por lo que este debe ser un puntero a string con, a lo menos, espacio para `n` caracteres. Lee $n-1$, debido a que añade el caracter `'\0'` para finalizar el string. Si encuentra un salto de línea, lo añade al string y lo finaliza en ese punto (en otras palabras, lee hasta $n-1$ caracteres o hasta el salto de línea, lo que ocurra primero).
+
+Su valor de retorno es el valor del puntero `buf` (es decir, dónde apunta) o un puntero nulo, en caso de haber un error (que no haya más caracteres para leer antes del final de archivo cuenta como error, en este caso).
+
+En el siguiente ejemplo, se muestra un procedimiento sencillo para leer el contenido de un archivo e imprimirlo por pantalla:
+
+```C
+...
+#define LENGTH 256
+
+// Resto del programa
+    
+char buff[LENGTH];
+
+FILE *fp = fopen("input_test", "r");
+    
+while (fgets(buff, LENGTH, fp) != NULL)
+    printf("%s", buff);
+    
+fclose(fp);
+...
+```
+
+Hay algunas funciones adicionales, como `gets`, que está obsoleta debido a su incapacidad para asegurar su buen funcionamiento, y `gets_s`, que la reemplaza y funciona en algunos sistemas con soporte para interfaces con chequeo de límites.
+
+### Lectura con formato
+
+
+
+## Escritura
+
+### Escritura sin formato
+
+#### Caracteres
+
+Así como hay funciones para leer caracter a caracter, hay para escribir caracter a caracter:
+
+```C
+// Escribe el caracter c en el flujo apuntado por fp
+int fputc(int c, FILE* fp);
+// Equivalente a fputc, pero es una macro
+int putc(int c, FILE *fp);
+// Escribe el caracter específicamente a la salida estándar
+int putchar(int c);
+```
+
+La diferencia entre `fputc` y `putc` es exactamente la misma que entre `fgetc` y `getc` y las mismas precauciones deben tomarse que con las segundas. Por su parte, `putchar` es equivalente a `putc(c, stdout)`.
+
+El valor de retorno de estas funciones es el carácter escrito o `EOF`, en caso de algún error.
+
+#### *Strings*
+
+
+
+### Escritura con formato
+
+## Errores
 
