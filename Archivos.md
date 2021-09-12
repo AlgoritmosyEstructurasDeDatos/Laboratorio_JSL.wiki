@@ -1,3 +1,7 @@
+(Adaptado de Prinz y Crawford (2016), *C in a Nutshell*, 2da edición)
+
+En esta sección, hablaremos del manejo de archivos realizado con C. Partiremos hablando del concepto de flujo (*stream*), que es el fundamento de los mecanismos de acceso a archivos y la representación interna que hace C de estos, para luego pasar a las operaciones específicas que maneja C y su modo de utilizarlas.
+
 # Flujos
 
 Para un programa en C, todo "dispositivo" de entrada y salida es tratado como un **flujo** (*stream*) de datos lógicos. Esto incluye salidas por pantalla (flujo de salida estándar); entradas por teclado (flujo de entrada estándar); archivos, tanto de entrada como de salida; etc. 
@@ -5,3 +9,21 @@ Para un programa en C, todo "dispositivo" de entrada y salida es tratado como un
 Se suele hacer una distinción entre **flujos de texto** y **binarios**. Si bien algunos sistemas hacen alguna diferencia en la forma que los tratan, muchos otros no hacen ninguna, pues ambos corresponden en un nivel muy básico a secuencias de bytes que recibe o envía el programa. Una forma general en que se diferencian estos dos tipos de flujo es que uno binario no se interpreta, mientras que uno de texto, sí (por ejemplo, los flujos de texto suelen ser divididos en *líneas*, las que corresponden a secuencias de caracteres terminadas en el caracter de salto de línea, `'\n'`).
 
 Si bien la representación interna de los flujos de texto es independiente de la plataforma en C, hay que resaltar que algunas diferencias deben ser hechas entre sistemas, especialmente entre basados en Unix (Linux, Mac OSX) y Windows. Algunos caracteres podrían ser modificados entre ellas, debido a que representan internamente de modo distinto algunas ideas. Un ejemplo típico es que, para Windows (codificación normal `latin1`, también llamada ISO-8859-1), un salto de línea se representa con *dos* caracteres (a diferencia de Linux, por ejemplo, que usa UTF8 y solo requiere el carácter de salto de línea): el carácter de salto de línea propiamente tal, `'\n'`, y el carácter de retorno de carro (*carriage return*), `'\r'`. Normalmente un programador no tiene que preocuparse de dicha transformación, ya que es manejada por la librería utilizada, pero es bueno conocer la diferencia.
+
+# Archivos
+
+Un archivo es, en términos muy simples, una secuencia de bytes. Normalmente, se entiende específicamente como las secuencias de bytes que se manejan en algún dispositivo de almacenamiento permanente, como un disco duro o una memoria flash, pero para algunos sistemas, es la forma de representar una secuencia de bytes  en general.
+
+En el caso de C, el manejo de archivos corresponde a operaciones de entrada y salida (I/O) estándar, por lo que vienen declaradas en la biblioteca `stdio.h`. Se utiliza la función `fopen` para asociar un archivo (en su sentido amplio de secuencia de bytes) con un flujo determinado, el que se controla mediante el objeto de tipo `FILE` que retorna por la función. En este objeto, hay información como un puntero al *buffer* usado para acceder al flujo, un indicador de posición y algunas banderas (*flags*) para señalar condiciones.
+
+## Posición
+
+Todo carácter (o byte, si lo interpretamos así) en un archivo tiene una posición definida en él y el indicador de posición del archivo señala cuál es el próximo carácter a leer o escribir en él. Los archivos son, por defecto, leídos de manera secuencial, es decir, desde donde parte el indicador de posición del archivo, solo puede avanzar en el flujo y no devolverse y cada operación de lectura o escritura avanza el indicador en la cantidad de caracteres leídos o escritos, respectivamente, haciendo que el acceso secuencial al archivo sea simple.
+
+Hay muchas razones para preferir este modo de acceso a un archivo, algunas de ellas relacionadas con la eficiencia de acceso (por ejemplo, acceder a un disco duro es enormemente más lento que acceder a la memoria RAM, por lo que se tratan de minimizar las operaciones sobre el disco duro) o la propia naturaleza secuencial del dispositivo (como una impresora, pues solo tienen una dirección en que avanza la página, lo que causa que devolverse sea inviable). Una terminal es otro ejemplo de dispositivo secuencial. 
+
+Para los casos donde sí sea posible el acceso a cualquier posición del flujo, existen funciones para volver atrás, como `fseek` y `fsetpos`.
+
+## Buffers
+
+Debido a lo ineficiente que resulta leer o escribir caracteres de a uno, cuando se trata de flujos (debido a que sus fuentes pueden ser discos duros de lento acceso, conexiones de red u otros similares)
