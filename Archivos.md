@@ -24,6 +24,29 @@ Hay muchas razones para preferir este modo de acceso a un archivo, algunas de el
 
 Para los casos donde sí sea posible el acceso a cualquier posición del flujo, existen funciones para volver atrás, como `fseek` y `fsetpos`.
 
-## Buffers
+## *Buffers*
 
-Debido a lo ineficiente que resulta leer o escribir caracteres de a uno, cuando se trata de flujos (debido a que sus fuentes pueden ser discos duros de lento acceso, conexiones de red u otros similares)
+Debido a lo ineficiente que resulta leer o escribir caracteres de a uno, cuando se trata de flujos (debido a que sus fuentes pueden ser discos duros de lento acceso, conexiones de red u otros similares), estos se almacenan en *buffers* de datos.
+
+Un *buffer* es un espacio de memoria donde se almacena información de modo temporal y para un único uso (que, además, suele funcionar como una cola), para poner una "capa" intermedia entre el programa que escribe o lee datos y el sistema que los recibirá o entregará. Esta capa tiene el fin de que el programa no se quede sin datos durante procesos de transferencia irregulares. El mecanismo utilizado normalmente es que se agrupan los datos en el *buffer* hasta que se llena y luego se transfiere como bloque al o desde el archivo.
+
+Existen tres mecanismos de *buffer*, principalmente:
+
+- *Buffer* completo (*fully buffered*), que transfiere los datos cuando se llena el *buffer*.
+- *Buffer* de línea (*line buffered*), que transfiere los datos cuando cuando se recibe un salto de línea (la entrada estándar funciona así, por ejemplo).
+- Sin *buffer* (*unbuffered*), que transfiere los caracteres a medida que llegan o lo antes posible.
+
+El proceso de transferir manualmente la información de un *buffer* se conoce como *flushing* ("descarga", lo que uno hace al tirar la cadena del baño) y se realiza con la función `fflush` en C. Los *buffer* se descargan también cuando se cierra un flujo o al terminar un programa, donde todos los flujos abiertos se descargan (lo que puede causar efectos indeseados, si el flujo no se cerró adecuadamente antes).
+
+# Flujos estándar
+
+Existen tres flujos estándar en todo programa computacional y estos tres están disponibles para todo programa escrito en C desde su inicio, por lo que no necesitan ser abiertos de modo explícito. Estos son:
+
+- Entrada estándar, `stdin`, con *buffer* lineal, se asocia normalmente con el teclado y es la principal forma de comunicación entre usuario y programa.
+- Salida estándar, `stdout`, con *buffer* lineal, se suele asociar con la consola y es la principal forma de mostrar información al usuario, usando el monitor (*display*) de la consola.
+- Salida estándar de error, `stderr`, sin *buffer*, se suele asociar a la consola, también, y se utiliza para mostrar mensajes de error.
+
+Dividir la salida estándar de la salida de error estándar permite que los errores sean capturados por un dispositivo y los mensajes, por otro, particularmente útil al redireccionar la salida estándar, por ejemplo, a un archivo.
+
+La redirección se puede hacer dentro del mismo programa en C mediante la función `freopen` o mediante las herramientas del ambiente de ejecución (por ejemplo, con el uso de "pipas" o tuberías [*pipes, pipelines*]).
+
