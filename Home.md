@@ -2,8 +2,9 @@ Bienvenidos a la wiki del repositorio para el curso **Algoritmos y Estructura de
 
 ## Elementos importantes de C
 
-- [[Estructuras|Estructuras-(struct)-en-C]] en C
-- [[Ciclos|Ciclos-en-C]] en C
+- [[Estructuras en C|Estructuras-(struct)-en-C]]
+- [[Ciclos en C|Ciclos-en-C]]
+- [[Manejo de archivos en C|Archivos]]
 - [[Headers|Archivos-de-Encabezado-(Headers)]]
 - [[Uso del Preprocesador|Directivas-de-Preprocesador]]
 
