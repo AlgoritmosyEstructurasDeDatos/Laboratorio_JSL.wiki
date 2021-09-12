@@ -50,3 +50,82 @@ Dividir la salida estándar de la salida de error estándar permite que los erro
 
 La redirección se puede hacer dentro del mismo programa en C mediante la función `freopen` o mediante las herramientas del ambiente de ejecución (por ejemplo, con el uso de "pipas" o tuberías [*pipes, pipelines*]).
 
+# Secuencia de manejo de archivos
+
+El manejo de archivos en un programa se compone básicamente de tres pasos:
+
+1. Abrir el archivo.
+2. Procesar los contenidos (lectura o escritura).
+3. Cerrar el archivo.
+
+El cierre del archivo es muy importante, pues los sistemas operativos mantienen un registro de cuáles archivos han sido abiertos y ponen restricciones a su acceso según esto (un ejemplo clásico es tratar de escribir un archivo con un programa, cuando está abierto en otro: Windows, en particular, no permite realizar la operación), por lo que partiremos con esa parte.
+
+## Abrir archivos y cerrar archivos
+
+### Abrir archivos
+
+El primer paso para acceder a un archivo es abrirlo y, para esto, necesitamos especificar un **modo de acceso**. La función principal para esto es:
+
+```C
+FILE *fopen(const char* filename, const char* mode);
+```
+
+Esta función toma como parámetros un par de strings, uno con el nombre del archivo (`filename`) y otro con el modo de acceso (`mode`). El nombre del archivo puede ser su ruta absoluta o relativa. Su valor de retorno es el puntero a un flujo de tipo `FILE`, que será el que nos permita acceder al archivo en sí. Si la operación de apertura falla, el retorno será un puntero nulo.
+
+Alternativamente, existen dos funciones más para abrir un archivo:
+
+```C
+/* Abre el archivo en el modo pedido, igual que open, pero además,
+ * cierra el archivo abierto previamente en `stream` y asocia el archivo
+ * con este.
+ */
+FILE *freopen(const char* filename, const char* mode, FILE* stream);
+
+// Crea un archivo temporal para lectura y escritura en modo binario.
+// Si el programa se cierra normalmente, el archivo se borra.
+FILE *tmpfile(void);
+```
+
+### Modos de acceso
+
+El modo de acceso dado a las funciones de apertura determinan qué podemos hacer con el flujo. El *string* puede tener varias opciones, pero veremos acá las principales:
+
+- `"r"` es para modo de lectura (falla si no existe el archivo).
+- `"w"` es para modo de escritura (si existe previamente, lo borra; lo crea en otro caso).
+- `"a"` es para modo de agregado (comienza a escribir al final del archivo, si existe, o lo crea, como `"w"`, si no).
+
+Además de estos modos, se pueden añadir al *string* de modo los caracteres `"b"`, para decir que el flujo se tratará como binario, y `"+"`, para abrir en modo de lectoescritura (v. Prinz & Crawford, 2016, para los detalles).
+
+### Cierre de archivos
+
+El cierre de archivo se realiza con la función `fclose`:
+
+```C
+int fclose(FILE* fp);
+```
+
+En breves palabras, descarga el *buffer* al archivo en disco, cierra el archivo y libera la memoria usada por los *buffer* y demás elementos utilizados.
+
+Su valor de retorno es 0, indicando que todo salió bien, o la constante `EOF`, si hubo un problema. Esta constante está definida en `stdio.h` y es un número entero que se utiliza para representar que se llegó al final de un archivo (`EOF` son las iniciales de *end of file*, fin de archivo) o algunos errores, como en el caso de esta función.
+
+### Ejemplo
+
+Supongamos que queremos probar si un archivo es posible de leer por un programa. Podemos utilizar el siguiente código:
+
+```C
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(){
+    FILE *fp = fopen("input_test", "r");
+    if (fp == NULL )
+        puts("No se puede abrir el archivo para lectura");
+    else {
+        puts("El archivo se puede abrir para lectura");
+        fclose(fp);
+    }
+    
+    return 0;
+}
+```
+
