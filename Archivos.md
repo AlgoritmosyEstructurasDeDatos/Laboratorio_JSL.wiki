@@ -131,11 +131,9 @@ int main(){
 }
 ```
 
-## Lectura
+## Lectura sin formato
 
-### Lectura sin formato
-
-#### Caracteres
+### Caracteres
 
 Usaremos acá principalmente las siguientes funciones de lectura de caracteres desde archivo. Todas ellas leen un único carácter a la vez:
 
@@ -156,7 +154,7 @@ Por su parte, `getchar` es otra macro que sirve de *wrapper* a `getc(stdin)`.
 
 Todas estas funciones retornan el valor `EOF` cuando legan al final del flujo u ocurre algún error.
 
-#### *Strings*
+### *Strings*
 
 La principal función para leer un string es la siguiente:
 
@@ -189,15 +187,9 @@ fclose(fp);
 
 Hay algunas funciones adicionales, como `gets`, que está obsoleta debido a su incapacidad para asegurar su buen funcionamiento, y `gets_s`, que la reemplaza y funciona en algunos sistemas con soporte para interfaces con chequeo de límites.
 
-### Lectura con formato
+## Escritura sin formato
 
-
-
-## Escritura
-
-### Escritura sin formato
-
-#### Caracteres
+### Caracteres
 
 Así como hay funciones para leer caracter a caracter, hay para escribir caracter a caracter:
 
@@ -214,11 +206,52 @@ La diferencia entre `fputc` y `putc` es exactamente la misma que entre `fgetc` y
 
 El valor de retorno de estas funciones es el carácter escrito o `EOF`, en caso de algún error.
 
-#### *Strings*
+### *Strings*
 
+Para escribir un *string*, hay principalmente dos funciones:
 
+```C
+/* Esta función escribe el string s al flujo fp, excepto el caracter nulo 
+ * al final del string.
+ */
+int fputs(const char* s, FILE* fp);
+// Esta función el string en la salida estándar, seguido de un salto de línea
+int puts(const char* s);
+```
 
-### Escritura con formato
+Ambas funciones retornan `EOF` en caso de error o un número no negativo, en caso de éxito.
 
 ## Errores
+
+Es normal que ocurran errores con el manejo de archivo y varias de las funciones presentadas acá retornan `EOF` o utilizan otros mecanismos para reportar los problemas, incluso el uso de la variable global `errno`.
+
+Además de verificar el valor de retorno de la función utilizada para verificar el error, estas funciones colocan una bandera de error en el objeto `FILE` que controla el flujo. Podemos verificarlo con la función `ferror`:
+
+```C
+int ferror(FILE* fp);
+```
+
+Esta función retorna un valor diferente de cero si el flujo ha tenido algún error.
+
+Cuando la lectura de un flujo avanza, eventualmente se llegará al final de este (duh), momento en el que el flujo es marcado con la bandera de final de archivo, EOF. Para verificar si un flujo está al final (pues no podemos leer nada después de eso), podemos usar la función `feof`:
+
+```C
+int feof(FILE* fp);
+```
+
+Si el archivo no ha llegado al final, su retorno es 0. Retorna un número diferente de cero, si lo ha hecho. Esta función es útil, debido a que la lectura retorna `EOF` en caso de error o de finalización de archivo, por lo que, para verificar errores, conviene usar alguna de las dos funciones mencionadas:
+
+```C
+char c;
+while ((c = fgetc(fp)) != EOF)
+    do_something(c);
+// Si no está al final del archivo, hubo un error
+if(!feof(fp))
+    puts("Error de lectura\n");
+// Como alternativa
+if(ferror(fp))
+    puts("Error de lectura\n");
+```
+
+Notar que no tiene sentido hacer una condición del estilo `!feof(fp) || ferror(fp)`, debido a que, si `fgetc` retorna `EOF`, `feof` retornará 0, a la vez que `ferror` retornaría diferente de 0, lo que sería una tautología.
 
