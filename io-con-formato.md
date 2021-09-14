@@ -2,5 +2,20 @@ La biblioteca estándar de C contiene mecanismos para poder "formatear" la salid
 
 # Salida formateada
 
+El mecanismo de salida que maneja C corresponde a la familia de funciones **`printf`**, siendo todas ellas similares en cuanto a que eligen un flujo de salida, toman un ***string* de formato*** (el que especifica qué es lo que irá dentro de la salida a escribir) y una lista de parámetros opcionales. Los prototipos de las funciones principales son las siguientes:
+
+```C
+// Escribe al flujo stdout, la salida estándar
+int printf(const char* format, ...);
+// Escribe al flujo apuntado por fp
+int fprintf(FILE* fp, const char* format, ...);
+// Escribe al string apuntado por buf
+int sprintf(char* buf, const char* format, ...);
+// Igual a la previa, pero se detiene a los n bytes escritos
+int snprintf(char* buf, size_t n, const char* format, ...);
+```
+
+Los puntos suspensivos (`...`) representan una lista variable de parámetros.
+
 # Entrada formateada
 
